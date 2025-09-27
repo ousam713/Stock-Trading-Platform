@@ -34,9 +34,26 @@ public class MainJFrame extends javax.swing.JFrame
         mainPanel = new JPanel(new BorderLayout());
         logoPanel = new JPanel();
         mainPanel.add(logoPanel,BorderLayout.NORTH);
+        
+//      << cardPanel
         coatainerCardPanel = new JPanel();
-        CardPanel cardPanel = new CardPanel();
+        JPanel cardPanel = new JPanel();
         cardPanel.setPreferredSize(new Dimension(150,100));
+        
+//      << << wallet card panel
+        JPanel walletCardPanel = new WalletCardPanel();
+//      >> >> wallet card panel
+
+//      << << market card panel
+        JPanel marketCardPanel = new MarketCardPanel();
+//      >> >> market card panel
+        
+        cardPanel.add();
+        
+        coatainerCardPanel.add(cardPanel);
+//      >> cardPanel
+        
+        mainPanel.add(coatainerCardPanel,BorderLayout.CENTER);
         
         coatainerCardPanel.add(cardPanel);
 //        cardPanel.setLayout(new CardLayout());

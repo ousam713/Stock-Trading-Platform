@@ -4,22 +4,17 @@
  */
 package com.mycompany.stocktradingplatform;
 
-import java.awt.CardLayout;
-
 /**
  *
  * @author ousam713
  */
-public class CardPanel extends javax.swing.JPanel 
-{
-    
+public class MarketCardPanel extends javax.swing.JPanel {
+
     /**
-     * Creates new form CardPanel
+     * Creates new form MarketCardPanel
      */
-    public CardPanel() 
-    {
+    public MarketCardPanel() {
         initComponents();
-        this.setLayout(new CardLayout());
     }
 
     /**
