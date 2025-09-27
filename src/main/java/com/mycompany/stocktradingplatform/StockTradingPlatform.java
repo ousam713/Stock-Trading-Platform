@@ -8,6 +8,6 @@ package com.mycompany.stocktradingplatform;
 public class StockTradingPlatform {
 
     public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> new MainJFrame().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new MainJFrame());
     }
 }
