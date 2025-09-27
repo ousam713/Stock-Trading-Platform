@@ -42,13 +42,17 @@ public class MainJFrame extends javax.swing.JFrame
         
 //      << << wallet card panel
         JPanel walletCardPanel = new WalletCardPanel();
+        
+        cardPanel.add(walletCardPanel);
 //      >> >> wallet card panel
 
 //      << << market card panel
         JPanel marketCardPanel = new MarketCardPanel();
-//      >> >> market card panel
         
-        cardPanel.add();
+        cardPanel.add(marketCardPanel);
+//      >> >> market card panel
+
+        
         
         coatainerCardPanel.add(cardPanel);
 //      >> cardPanel
