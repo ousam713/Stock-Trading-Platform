@@ -4,10 +4,13 @@
  */
 package com.mycompany.stocktradingplatform;
 //import javax.swing.JPanel;
+import javax.swing.*;
+import java.awt.*;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Image;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 
@@ -22,7 +25,7 @@ public class MainJFrame extends javax.swing.JFrame
 
     private JPanel mainPanel;
     private JPanel logoPanel;
-    private JPanel coatainerCardPanel;
+    private JPanel containerCardPanel;
     
     
     
@@ -32,56 +35,16 @@ public class MainJFrame extends javax.swing.JFrame
     public MainJFrame() 
     {
         initComponents();
-        
-        /*
         this.setTitle("Main JFrame");
-        mainPanel = new JPanel(new BorderLayout());
         
-        logoPanel = new JPanel();
-        logoPanel.setPreferredSize(new Dimension(100,100));
-        ImageIcon logo = new ImageIcon("icons/StockMarket.png");
+        initializeMainPanel();
+        initializeLogoPanel();
+        initializecardPanel();
         
-        JLabel logoLabel = new JLabel();
-        logoLabel.setIcon(logo);
-        logoPanel.add(logoLabel);
-        
-        mainPanel.add(logoPanel,BorderLayout.NORTH);
-        
-//      << cardPanel
-        coatainerCardPanel = new JPanel();
-        JPanel cardPanel = new JPanel();
-        cardPanel.setPreferredSize(new Dimension(150,100));
-        
-//      << << wallet card panel
-        JPanel walletCardPanel = new WalletCardPanel();
-        walletCardPanel.setBackground(Color.yellow);
-        cardPanel.add(walletCardPanel);
-//      >> >> wallet card panel
-
-//      << << market card panel
-        JPanel marketCardPanel = new MarketCardPanel();
-        
-        cardPanel.add(marketCardPanel);
-//      >> >> market card panel
-
-        
-        
-        coatainerCardPanel.add(cardPanel);
-//      >> cardPanel
-        
-        mainPanel.add(coatainerCardPanel,BorderLayout.CENTER);
-        
-        coatainerCardPanel.add(cardPanel);
-//        cardPanel.setLayout(new CardLayout());
-        
-        
-        this.setContentPane(mainPanel);
-        
-        this.setMinimumSize(new Dimension(300,200));
-        this.pack();
-        this.setVisible(true);
-        */
+        setUpFinalJFrame();
     }
+
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -112,4 +75,89 @@ public class MainJFrame extends javax.swing.JFrame
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     // End of variables declaration//GEN-END:variables
+    public void initializeMainPanel()
+    {
+        mainPanel = new JPanel(new BorderLayout());
+    }
+    
+    public void initializeLogoPanel()
+    {
+        logoPanel = new JPanel();
+        
+        try 
+        {
+            ImageIcon logo = new ImageIcon(getClass().getResource("/icons/StockMarket.jpg"));
+            
+            if (logo != null && logo.getIconWidth() > 0) 
+            {
+                Image scaledImage = logo.getImage().getScaledInstance(300, 150, Image.SCALE_SMOOTH);
+                ImageIcon scaledLogo = new ImageIcon(scaledImage);
+                JLabel logoLabel = new JLabel(scaledLogo);
+                logoPanel.add(logoLabel);
+            } else 
+            {
+                // Fallback if image can't be loaded
+                JLabel logoLabel = new JLabel("LOGO", JLabel.CENTER);
+                logoLabel.setPreferredSize(new Dimension(300, 150));
+                logoLabel.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+                logoPanel.add(logoLabel);
+            }
+        } catch (Exception e) 
+        {
+            // Handle case where image loading fails
+            JLabel logoLabel = new JLabel("Logo Error", JLabel.CENTER);
+            logoLabel.setPreferredSize(new Dimension(300, 150));
+            logoPanel.add(logoLabel);
+            logger.warning("Could not load logo image: " + e.getMessage());
+        }
+        
+        mainPanel.add(logoPanel, BorderLayout.NORTH);
+    }
+
+    public void initializecardPanel()
+    {
+//      << containerCardPanel
+        containerCardPanel = new JPanel(new FlowLayout());
+        
+        JPanel cardPanel = new JPanel(new FlowLayout());
+        cardPanel.setPreferredSize(new Dimension(150,100));
+        
+//      << << main manu
+        JPanel mainManu = new JPanel();
+        
+        JButton walletBtn = new JButton("My wallet");
+        JButton marketBtn = new JButton("Market");
+        
+        mainManu.add(walletBtn);
+        mainManu.add(marketBtn);
+//      >> >> main manu        
+        
+        
+//      << << wallet card panel
+        JPanel walletCardPanel = new WalletCardPanel();
+        walletCardPanel.setBackground(Color.yellow);
+        cardPanel.add(walletCardPanel);
+//      >> >> wallet card panel
+
+//      << << market card panel
+        JPanel marketCardPanel = new MarketCardPanel();
+        cardPanel.add(marketCardPanel);
+//      >> >> market card panel
+
+        containerCardPanel.add(cardPanel);
+        
+        mainPanel.add(containerCardPanel,BorderLayout.CENTER);
+//      >> containerCardPanel
+        
+        
+    }
+    
+    public void setUpFinalJFrame()
+    {
+        this.setContentPane(mainPanel);
+        this.setMinimumSize(new Dimension(300,200));
+        this.pack();
+        this.setVisible(true);
+    }
+    
 }
