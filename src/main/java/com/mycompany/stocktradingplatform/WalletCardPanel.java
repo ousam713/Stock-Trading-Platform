@@ -4,12 +4,61 @@
  */
 package com.mycompany.stocktradingplatform;
 
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+
 /**
  *
  * @author ousam713
  */
 public class WalletCardPanel extends javax.swing.JPanel {
-
+    
+    public static JPanel getWalletCardPanel(CardLayout cardLayout, JPanel cardPanel) {
+        JPanel walletPanel = new JPanel();
+        walletPanel.setBackground(Color.YELLOW);
+        
+        // Add your wallet components here
+        JLabel titleLabel = new JLabel("My Wallet", JLabel.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        walletPanel.add(titleLabel, BorderLayout.NORTH);
+        
+        // Example wallet content
+        JPanel contentPanel = new JPanel(new GridLayout(3, 2, 10, 10));
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contentPanel.setBackground(Color.YELLOW);
+        
+        contentPanel.add(new JLabel("Balance:"));
+        contentPanel.add(new JLabel("$1,250.00"));
+        contentPanel.add(new JLabel("Available Cash:"));
+        contentPanel.add(new JLabel("$500.00"));
+        contentPanel.add(new JLabel("Invested:"));
+        contentPanel.add(new JLabel("$750.00"));
+        
+        walletPanel.add(contentPanel, BorderLayout.CENTER);
+        
+        // Return button panel
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        buttonPanel.setBackground(Color.YELLOW);
+        
+        JButton returnButton = new JButton("← Back to Main Menu");
+        returnButton.addActionListener(e -> {
+            cardLayout.show(cardPanel, "Main manu");
+        });
+        
+        buttonPanel.add(returnButton);
+        walletPanel.add(buttonPanel, BorderLayout.SOUTH);
+        
+        return walletPanel;
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always

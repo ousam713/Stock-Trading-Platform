@@ -157,13 +157,13 @@ public class MainJFrame extends javax.swing.JFrame
         
         
 //      << << wallet card panel
-        JPanel walletCardPanel = WalletCardPanel.getWalletCardPanel();
+        JPanel walletCardPanel = WalletCardPanel.getWalletCardPanel(cardLayout, cardPanel);
         walletCardPanel.setBackground(Color.yellow);
         cardPanel.add(walletCardPanel,"Wallet card");
 //      >> >> wallet card panel
 
 //      << << market card panel
-        JPanel marketCardPanel = new MarketCardPanel();
+        JPanel marketCardPanel = MarketCardPanel.getMarketCardPanel(cardLayout, cardPanel);
         cardPanel.add(marketCardPanel,"Market card");
 //      >> >> market card panel
 
