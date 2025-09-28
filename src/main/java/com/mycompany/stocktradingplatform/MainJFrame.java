@@ -25,7 +25,9 @@ public class MainJFrame extends javax.swing.JFrame
 
     private JPanel mainPanel;
     private JPanel logoPanel;
-    private JPanel containerCardPanel;
+    private CardLayout cardLayout;
+    private JPanel containerCardPanel; // just a panel that contains the real cardPanel
+    private JPanel cardPanel;
     
     
     
@@ -79,8 +81,6 @@ public class MainJFrame extends javax.swing.JFrame
     public void initializeMainPanel()
     {
         mainPanel = new JPanel(new BorderLayout());
-//        mainPanel.setBackground(new Color(0xfcfcfc));
-//        mainPanel.setOpaque(true);
     }
     
     public void initializeLogoPanel()
@@ -121,37 +121,50 @@ public class MainJFrame extends javax.swing.JFrame
     public void initializecardPanel()
     {
 //      << containerCardPanel
-        containerCardPanel = new JPanel(new FlowLayout());
-//        containerCardPanel.setBackground(new Color(0xfcfcfc));
-//        containerCardPanel.setOpaque(true);
+        containerCardPanel = new JPanel(new FlowLayout()); // just a panel that contains the real cardPanel
+
         
-        JPanel cardPanel = new JPanel(new CardLayout());
-        cardPanel.setPreferredSize(new Dimension(600,400));
-//        cardPanel.setBackground(new Color(0xfcfcfc));
-//        cardPanel.setOpaque(true);
-//        cardPanel.pack();
+        cardLayout = new CardLayout();
+        cardPanel = new JPanel(cardLayout);
+        cardPanel.setPreferredSize(new Dimension(600,300));
+
         
 //      << << main manu
         JPanel mainManu = new JPanel();
         
         JButton walletBtn = new JButton("My wallet");
+        walletBtn.setSize(new Dimension(100,40));
+        walletBtn.addActionListener(e->{
+            cardLayout.show(cardPanel,"Wallet card");
+        });
         JButton marketBtn = new JButton("Market");
+        marketBtn.setSize(new Dimension(100,40));
+        marketBtn.addActionListener(e->{
+            cardLayout.show(cardPanel,"Market card");
+        });
         
-        mainManu.add(walletBtn);
-        mainManu.add(marketBtn);
-        cardPanel.add(mainManu);
+        mainManu.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
+//      << << << container for main
+        JPanel manuContainer = new JPanel(new GridLayout(1,2,30,0));
+        manuContainer.add(walletBtn);
+        manuContainer.add(marketBtn);
+        
+        mainManu.add(manuContainer);
+//      >> >> >> container for main
+
+        cardPanel.add(mainManu,"Main manu");
 //      >> >> main manu        
         
         
 //      << << wallet card panel
-        JPanel walletCardPanel = new WalletCardPanel();
+        JPanel walletCardPanel = WalletCardPanel.getWalletCardPanel();
         walletCardPanel.setBackground(Color.yellow);
-        cardPanel.add(walletCardPanel);
+        cardPanel.add(walletCardPanel,"Wallet card");
 //      >> >> wallet card panel
 
 //      << << market card panel
         JPanel marketCardPanel = new MarketCardPanel();
-        cardPanel.add(marketCardPanel);
+        cardPanel.add(marketCardPanel,"Market card");
 //      >> >> market card panel
 
         containerCardPanel.add(cardPanel);
