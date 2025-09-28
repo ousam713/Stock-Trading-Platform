@@ -36,6 +36,7 @@ public class MainJFrame extends javax.swing.JFrame
     {
         initComponents();
         this.setTitle("Main JFrame");
+        this.setBackground(new Color(0xfcfcfc));
         
         initializeMainPanel();
         initializeLogoPanel();
@@ -78,12 +79,15 @@ public class MainJFrame extends javax.swing.JFrame
     public void initializeMainPanel()
     {
         mainPanel = new JPanel(new BorderLayout());
+//        mainPanel.setBackground(new Color(0xfcfcfc));
+//        mainPanel.setOpaque(true);
     }
     
     public void initializeLogoPanel()
     {
         logoPanel = new JPanel();
-        
+        logoPanel.setBackground(new Color(0xfcfcfc));
+        logoPanel.setOpaque(true);
         try 
         {
             ImageIcon logo = new ImageIcon(getClass().getResource("/icons/StockMarket.jpg"));
@@ -118,9 +122,14 @@ public class MainJFrame extends javax.swing.JFrame
     {
 //      << containerCardPanel
         containerCardPanel = new JPanel(new FlowLayout());
+//        containerCardPanel.setBackground(new Color(0xfcfcfc));
+//        containerCardPanel.setOpaque(true);
         
-        JPanel cardPanel = new JPanel(new FlowLayout());
-        cardPanel.setPreferredSize(new Dimension(150,100));
+        JPanel cardPanel = new JPanel(new CardLayout());
+        cardPanel.setPreferredSize(new Dimension(600,400));
+//        cardPanel.setBackground(new Color(0xfcfcfc));
+//        cardPanel.setOpaque(true);
+//        cardPanel.pack();
         
 //      << << main manu
         JPanel mainManu = new JPanel();
@@ -130,6 +139,7 @@ public class MainJFrame extends javax.swing.JFrame
         
         mainManu.add(walletBtn);
         mainManu.add(marketBtn);
+        cardPanel.add(mainManu);
 //      >> >> main manu        
         
         
