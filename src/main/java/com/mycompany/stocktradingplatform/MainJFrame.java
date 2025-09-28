@@ -6,7 +6,9 @@ package com.mycompany.stocktradingplatform;
 //import javax.swing.JPanel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Dimension;
+import javax.swing.ImageIcon;
 
 /**
  *
@@ -32,7 +34,9 @@ public class MainJFrame extends javax.swing.JFrame
         
         this.setTitle("Main JFrame");
         mainPanel = new JPanel(new BorderLayout());
-        logoPanel = new JPanel();
+        logoPanel = new JPanel(new BorderLayout());
+        ImageIcon logo = new ImageIcon("icons/StockMarket.png");
+        logoPanel.add(logoPanel,BorderLayout.CENTER);
         mainPanel.add(logoPanel,BorderLayout.NORTH);
         
 //      << cardPanel
@@ -42,7 +46,7 @@ public class MainJFrame extends javax.swing.JFrame
         
 //      << << wallet card panel
         JPanel walletCardPanel = new WalletCardPanel();
-        
+        walletCardPanel.setBackground(Color.yellow);
         cardPanel.add(walletCardPanel);
 //      >> >> wallet card panel
 
