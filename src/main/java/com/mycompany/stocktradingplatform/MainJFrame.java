@@ -9,6 +9,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import javax.swing.ImageIcon;
+import javax.swing.JLabel;
 
 /**
  *
@@ -32,11 +33,18 @@ public class MainJFrame extends javax.swing.JFrame
     {
         initComponents();
         
+        /*
         this.setTitle("Main JFrame");
         mainPanel = new JPanel(new BorderLayout());
-        logoPanel = new JPanel(new BorderLayout());
+        
+        logoPanel = new JPanel();
+        logoPanel.setPreferredSize(new Dimension(100,100));
         ImageIcon logo = new ImageIcon("icons/StockMarket.png");
-        logoPanel.add(logoPanel,BorderLayout.CENTER);
+        
+        JLabel logoLabel = new JLabel();
+        logoLabel.setIcon(logo);
+        logoPanel.add(logoLabel);
+        
         mainPanel.add(logoPanel,BorderLayout.NORTH);
         
 //      << cardPanel
@@ -72,6 +80,7 @@ public class MainJFrame extends javax.swing.JFrame
         this.setMinimumSize(new Dimension(300,200));
         this.pack();
         this.setVisible(true);
+        */
     }
 
     /**
