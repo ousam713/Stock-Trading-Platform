@@ -44,7 +44,7 @@ public class MainJFrame extends javax.swing.JFrame
         initializeMainPanel();
         initializeLogoPanel();
         initializecardPanel();
-        
+                
         setUpFinalJFrame();
     }
 

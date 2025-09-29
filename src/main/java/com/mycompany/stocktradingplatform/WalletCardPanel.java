@@ -11,12 +11,14 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.util.Random;
 import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
 
 /**
  *
@@ -25,64 +27,101 @@ import javax.swing.JPanel;
 public class WalletCardPanel extends javax.swing.JPanel {
     
     public static JPanel getWalletCardPanel(CardLayout cardLayout, JPanel cardPanel) {
-        JPanel walletPanel = new JPanel();
-        walletPanel.setLayout(new BoxLayout(walletPanel, BoxLayout.Y_AXIS));
-        walletPanel.setBackground(Color.YELLOW);
+        JPanel walletPanel = new JPanel(new BorderLayout());
+        Color backColor = new Color(0x84acce);
+        walletPanel.setBackground(backColor);
         
-        // Add your wallet components here
-        JLabel titleLabel = new JLabel("My Wallet");
+        // Title at the top
+        JLabel titleLabel = new JLabel("My Wallet", JLabel.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        walletPanel.add(titleLabel);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        titleLabel.setOpaque(true);
+        titleLabel.setBackground(backColor);
+        walletPanel.add(titleLabel, BorderLayout.NORTH);
         
-        // Example wallet content
-        JPanel contentPanel = new JPanel(new GridLayout(3, 2, 10, 10));
-        contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        contentPanel.setSize(new Dimension(600,400));
-//        contentPanel.setBackground(Color.YELLOW);
+        // Main content panel
+        JPanel contentPanel = new JPanel(new BorderLayout());
+        contentPanel.setBackground(backColor);
+        contentPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
+        // Summary panel (Balance, Available Cash, Total Investment)
+        JPanel summaryPanel = new JPanel(new GridLayout(3, 2, 10, 10));
+        summaryPanel.setBackground(backColor);
+        summaryPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         
-        contentPanel.add(new JLabel("Balance:"));
-        contentPanel.add(new JLabel(Company.getBudget() + " dh"));
-        contentPanel.add(new JLabel("Available Cash:"));
-        contentPanel.add(new JLabel(Company.getAvailableCash() + " dh"));
-        contentPanel.add(new JLabel("Invested:"));
-        contentPanel.add(new JLabel(Company.getTotalInvestement()+ " dh"));
+        summaryPanel.add(new JLabel("Balance:"));
+        summaryPanel.add(new JLabel(Company.getBudget() + " dh"));
+        summaryPanel.add(new JLabel("Available Cash:"));
+        summaryPanel.add(new JLabel(Company.getAvailableCash() + " dh"));
+        summaryPanel.add(new JLabel("Total Invested:"));
+        summaryPanel.add(new JLabel(Company.getTotalInvestement() + " dh"));
         
-//        << << invested in
-        contentPanel.add(new JLabel("Invested in:"));
-        contentPanel.add(new JLabel(Company.getTotalInvestement()+ "Mount"));
-        contentPanel.add(new JLabel());// samsung
-        contentPanel.add(new JLabel(""));
-        contentPanel.add(new JLabel("Invested in:"));//tesla
-        contentPanel.add(new JLabel(""));
-//        >> >> invested in        
+        contentPanel.add(summaryPanel, BorderLayout.NORTH);
         
-
-//        TODO : 
-        /* 
-        Random random = new Random();
+        // JTable for investments
+        JPanel tablePanel = new JPanel(new BorderLayout());
+        tablePanel.setBackground(backColor);
         
-        for(int i=0;i<10000;i++)
-        {
-            double r1 = random.nextDouble() * 4 - 2;
-            double r2 = random.nextDouble() * 4 - 2;
-            
-            StockTradingPlatform.companies.get(0).setCurrentSharePrice(r1) ;
-            StockTradingPlatform.companies.get(1).setCurrentSharePrice(r2);
-                    
-            
-            
-            contentPanel.repaint();
+        // Create column names
+        String[] columnNames = {"Invested in", "Amount"};
+        
+        // Create table model
+        DefaultTableModel tableModel = new DefaultTableModel(columnNames, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false; // Make all cells non-editable
+            }
+        };
+        
+        // Populate table with data
+        int n = StockTradingPlatform.companies.size();
+        for(int i = 0; i < n; i++) {
+            Object[] rowData = {
+                StockTradingPlatform.companies.get(i).getName(),
+                StockTradingPlatform.companies.get(i).getInvested() + " dh"
+            };
+            tableModel.addRow(rowData);
         }
-        */
         
-        walletPanel.add(contentPanel);
+        // Create the table
+        JTable investmentTable = new JTable(tableModel);
+        investmentTable.setFillsViewportHeight(true);
+        investmentTable.setRowHeight(25);
+        investmentTable.setFont(new Font("Arial", Font.PLAIN, 12));
+        investmentTable.setSelectionBackground(new Color(255, 235, 59));
+        investmentTable.setBackground(Color.WHITE);
         
-        // Return button panel
+        // Customize header
+        investmentTable.getTableHeader().setFont(new Font("Arial", Font.BOLD, 13));
+        investmentTable.getTableHeader().setBackground(new Color(255, 193, 7));
+        investmentTable.getTableHeader().setForeground(Color.BLACK);
+        investmentTable.getTableHeader().setReorderingAllowed(false);
+        
+        // Center align the "Amount" column
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        investmentTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
+        
+        // Add table to scroll pane
+        JScrollPane scrollPane = new JScrollPane(investmentTable);
+        scrollPane.setPreferredSize(new Dimension(500, 200));
+        scrollPane.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(Color.GRAY, 1), 
+            "Investment Details"
+        ));
+        
+        tablePanel.add(scrollPane, BorderLayout.CENTER);
+        contentPanel.add(tablePanel, BorderLayout.CENTER);
+        
+        walletPanel.add(contentPanel, BorderLayout.CENTER);
+        
+        // Return button panel at the bottom
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        buttonPanel.setBackground(Color.YELLOW);
+        buttonPanel.setBackground(backColor);
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
         JButton returnButton = new JButton("← Back to Main Menu");
+        returnButton.setFont(new Font("Arial", Font.PLAIN, 12));
         returnButton.addActionListener(e -> {
             cardLayout.show(cardPanel, "Main manu");
         });

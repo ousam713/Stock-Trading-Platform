@@ -19,9 +19,7 @@ public class StockTradingPlatform
     
     public static void main(String[] args) 
     {
-        
-        
-        
+        HalperFunctions.create2Companies();
         java.awt.EventQueue.invokeLater(() -> new MainJFrame());
     }
 }
