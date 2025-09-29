@@ -30,17 +30,20 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 
-public class WalletCardPanel extends javax.swing.JPanel {
+public class WalletCardPanel extends javax.swing.JPanel 
+{
     
-    private static DefaultTableModel tableModel;
-    private static JLabel balanceLabel;
-    private static JLabel cashLabel;
-    private static JLabel investedLabel;
+    private JLabel balanceLabel;
+    private JLabel cashLabel;
+    private JLabel investedLabel;
+    private DefaultTableModel tableModel;
+    private Timer refreshTimer;
     
-    public static JPanel getWalletCardPanel(CardLayout cardLayout, JPanel cardPanel) {
-        JPanel walletPanel = new JPanel(new BorderLayout());
-        Color backColor = new Color(0x84acce);
-        walletPanel.setBackground(backColor);
+    public WalletCardPanel(CardLayout cardLayout, JPanel cardPanel) 
+    {
+        setLayout(new BorderLayout());
+        Color backColor = new Color(0xfcfcfc);
+        setBackground(backColor);
         
         // Title at the top
         JLabel titleLabel = new JLabel("My Wallet", JLabel.CENTER);
@@ -48,7 +51,7 @@ public class WalletCardPanel extends javax.swing.JPanel {
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         titleLabel.setOpaque(true);
         titleLabel.setBackground(backColor);
-        walletPanel.add(titleLabel, BorderLayout.NORTH);
+        add(titleLabel, BorderLayout.NORTH);
         
         // Main content panel
         JPanel contentPanel = new JPanel(new BorderLayout());
@@ -62,14 +65,17 @@ public class WalletCardPanel extends javax.swing.JPanel {
         
         summaryPanel.add(new JLabel("Balance:"));
         balanceLabel = new JLabel(String.format("%.2f dh", Company.getBudget()));
+        balanceLabel.setFont(new Font("Arial", Font.BOLD, 14));
         summaryPanel.add(balanceLabel);
         
         summaryPanel.add(new JLabel("Available Cash:"));
         cashLabel = new JLabel(String.format("%.2f dh", Company.getAvailableCash()));
+        cashLabel.setFont(new Font("Arial", Font.BOLD, 14));
         summaryPanel.add(cashLabel);
         
         summaryPanel.add(new JLabel("Total Invested:"));
         investedLabel = new JLabel(String.format("%.2f dh", Company.getTotalInvestement()));
+        investedLabel.setFont(new Font("Arial", Font.BOLD, 14));
         summaryPanel.add(investedLabel);
         
         contentPanel.add(summaryPanel, BorderLayout.NORTH);
@@ -79,13 +85,15 @@ public class WalletCardPanel extends javax.swing.JPanel {
         tablePanel.setBackground(backColor);
         
         // Create column names
-        String[] columnNames = {"Invested in", "Amount", "Current Value", "Profit/Loss"};
+        String[] columnNames = {"Company", "Shares", "Invested", "Current Value", "Profit/Loss"};
         
         // Create table model
-        tableModel = new DefaultTableModel(columnNames, 0) {
+        tableModel = new DefaultTableModel(columnNames, 0) 
+        {
             @Override
-            public boolean isCellEditable(int row, int column) {
-                return false; // Make all cells non-editable
+            public boolean isCellEditable(int row, int column) 
+            {
+                return false;
             }
         };
         
@@ -109,109 +117,153 @@ public class WalletCardPanel extends javax.swing.JPanel {
         // Center align numeric columns
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
-        investmentTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
-        investmentTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
+        for (int i = 1; i < 5; i++) 
+        {
+            investmentTable.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
+        }
         
         // Color code profit/loss column
-        DefaultTableCellRenderer profitLossRenderer = new DefaultTableCellRenderer() {
+        DefaultTableCellRenderer profitLossRenderer = new DefaultTableCellRenderer() 
+        {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value,
-                    boolean isSelected, boolean hasFocus, int row, int column) {
+                    boolean isSelected, boolean hasFocus, int row, int column) 
+            {
                 Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
                 
                 String text = value.toString();
-                if (text.contains("+")) {
-                    c.setForeground(new Color(0, 128, 0)); // Green for profit
-                } else if (text.contains("-")) {
+                if (text.contains("+")) 
+                {
+                    c.setForeground(new Color(0, 150, 0)); // Green for profit
+                    setFont(getFont().deriveFont(Font.BOLD));
+                } else if (text.contains("-") && !text.equals("0.00 dh")) 
+                {
                     c.setForeground(new Color(200, 0, 0)); // Red for loss
-                } else {
+                    setFont(getFont().deriveFont(Font.BOLD));
+                } else 
+                {
                     c.setForeground(Color.BLACK);
+                    setFont(getFont().deriveFont(Font.PLAIN));
                 }
                 setHorizontalAlignment(JLabel.CENTER);
                 return c;
             }
         };
-        investmentTable.getColumnModel().getColumn(3).setCellRenderer(profitLossRenderer);
+        investmentTable.getColumnModel().getColumn(4).setCellRenderer(profitLossRenderer);
         
         // Add table to scroll pane
         JScrollPane scrollPane = new JScrollPane(investmentTable);
-        scrollPane.setPreferredSize(new Dimension(600, 200));
+        scrollPane.setPreferredSize(new Dimension(650, 200));
         scrollPane.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createLineBorder(Color.GRAY, 1), 
-            "Investment Details"
+            "Investment Portfolio"
         ));
         
         tablePanel.add(scrollPane, BorderLayout.CENTER);
         contentPanel.add(tablePanel, BorderLayout.CENTER);
         
-        walletPanel.add(contentPanel, BorderLayout.CENTER);
+        add(contentPanel, BorderLayout.CENTER);
         
         // Button panel at the bottom
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttonPanel.setBackground(backColor);
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
-        JButton refreshButton = new JButton("🔄 Refresh");
-        refreshButton.addActionListener(e -> {
-            refreshData();
-        });
-        buttonPanel.add(refreshButton);
-        
         JButton returnButton = new JButton("← Back to Main Menu");
-        returnButton.addActionListener(e -> {
+        returnButton.addActionListener(e -> 
+        {
+            stopAutoRefresh();
             cardLayout.show(cardPanel, "Main manu");
         });
         buttonPanel.add(returnButton);
         
-        walletPanel.add(buttonPanel, BorderLayout.SOUTH);
+        add(buttonPanel, BorderLayout.SOUTH);
         
-        return walletPanel;
+        // Start auto-refresh timer (updates every 2 seconds)
+        startAutoRefresh();
     }
     
-    // Refresh all data
-    private static void refreshData() {
+    /**
+     * Start automatic refresh of wallet data
+     */
+    private void startAutoRefresh() 
+    {
+        refreshTimer = new Timer(2000, e -> refreshData());
+        refreshTimer.start();
+    }
+    
+    /**
+     * Stop automatic refresh
+     */
+    private void stopAutoRefresh() 
+    {
+        if (refreshTimer != null) 
+        {
+            refreshTimer.stop();
+        }
+    }
+    
+    /**
+     * Refresh all data
+     */
+    private void refreshData() 
+    {
         // Update summary labels
-        if (balanceLabel != null) {
-            balanceLabel.setText(String.format("%.2f dh", Company.getBudget()));
-        }
-        if (cashLabel != null) {
-            cashLabel.setText(String.format("%.2f dh", Company.getAvailableCash()));
-        }
-        if (investedLabel != null) {
-            investedLabel.setText(String.format("%.2f dh", Company.getTotalInvestement()));
-        }
+        balanceLabel.setText(String.format("%.2f dh", Company.getBudget()));
+        cashLabel.setText(String.format("%.2f dh", Company.getAvailableCash()));
+        investedLabel.setText(String.format("%.2f dh", Company.getTotalInvestement()));
         
         // Refresh table
         refreshTableData();
     }
     
-    // Refresh table data
-    private static void refreshTableData() {
-        if (tableModel != null) {
-            tableModel.setRowCount(0); // Clear existing data
+    /**
+     * Refresh table data
+     */
+    private void refreshTableData() 
+    {
+        tableModel.setRowCount(0); // Clear existing data
+        
+        int n = StockTradingPlatform.companies.size();
+        for(int i = 0; i < n; i++) 
+        {
+            Company company = StockTradingPlatform.companies.get(i);
             
-            int n = StockTradingPlatform.companies.size();
-            for(int i = 0; i < n; i++) {
-                Company company = StockTradingPlatform.companies.get(i);
+            // Only show companies with investments
+            if (company.getBoughtShares() > 0) 
+            {
+                double currentValue = company.getCurrentValue();
+                double profitLoss = company.getProfitLoss();
+                String plString = profitLoss >= 0 ? 
+                    String.format("+%.2f dh", profitLoss) : 
+                    String.format("%.2f dh", profitLoss);
                 
-                // Only show companies with investments
-                if (company.getInvested() > 0) {
-                    double currentValue = company.getCurrentValue();
-                    double profitLoss = company.getProfitLoss();
-                    String plString = profitLoss >= 0 ? 
-                        String.format("+%.2f dh", profitLoss) : 
-                        String.format("%.2f dh", profitLoss);
-                    
-                    Object[] rowData = {
-                        company.getName(),
-                        String.format("%.2f dh", company.getInvested()),
-                        String.format("%.2f dh", currentValue),
-                        plString
-                    };
-                    tableModel.addRow(rowData);
-                }
+                Object[] rowData = 
+                {
+                    company.getName(),
+                    company.getBoughtShares() + " shares",
+                    String.format("%.2f dh", company.getInvested()),
+                    String.format("%.2f dh", currentValue),
+                    plString
+                };
+                tableModel.addRow(rowData);
             }
         }
+        
+        // If no investments, show a message
+        if (tableModel.getRowCount() == 0) 
+        {
+            Object[] emptyRow = {"No investments yet", "-", "-", "-", "-"};
+            tableModel.addRow(emptyRow);
+        }
+    }
+    
+    /**
+     * Static factory method for compatibility
+     */
+    public static JPanel getWalletCardPanel(CardLayout cardLayout, JPanel cardPanel) 
+    {
+        return new WalletCardPanel(cardLayout, cardPanel);
     }
     
     /**

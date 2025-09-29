@@ -4,148 +4,240 @@
  */
 package com.mycompany.stocktradingplatform;
 
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.JButton;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-
-/**
- *
- * @author ousam713
- */
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.HashMap;
+import java.util.Map;
 
-public class MarketCardPanel extends javax.swing.JPanel {
+public class MarketCardPanel extends javax.swing.JPanel 
+{
     
-    public static JPanel getMarketCardPanel(CardLayout cardLayout, JPanel cardPanel) {
-        JPanel marketPanel = new JPanel(new BorderLayout());
-        marketPanel.setBackground(new Color(0xf5f5f5));
+    private Map<Company, JLabel> priceLabelMap;
+    private Map<Company, JLabel> changeLabelMap;
+    private Timer refreshTimer;
+    
+    public MarketCardPanel(CardLayout cardLayout, JPanel cardPanel) 
+    {
+        setLayout(new BorderLayout());
+        Color backColor = new Color(0xf5f5f5);
+        setBackground(backColor);
+        
+        priceLabelMap = new HashMap<>();
+        changeLabelMap = new HashMap<>();
         
         // Title at the top
         JLabel titleLabel = new JLabel("Stock Market", JLabel.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
-        marketPanel.add(titleLabel, BorderLayout.NORTH);
+        add(titleLabel, BorderLayout.NORTH);
         
         // Main content panel with scroll
         JPanel contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
-        contentPanel.setBackground(new Color(0xf5f5f5));
+        contentPanel.setBackground(backColor);
         contentPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
         // Create a row for each company
         int n = StockTradingPlatform.companies.size();
-        for(int i = 0; i < n; i++) {
+        for(int i = 0; i < n; i++) 
+        {
             Company company = StockTradingPlatform.companies.get(i);
-            
-            // Create a panel for this company
-            JPanel companyPanel = new JPanel(new GridLayout(1, 4, 10, 0));
-            companyPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
-            companyPanel.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createEmptyBorder(5, 0, 5, 0),
-                BorderFactory.createLineBorder(Color.GRAY, 1)
-            ));
-            companyPanel.setBackground(Color.WHITE);
-            
-            // Company name
-            JLabel nameLabel = new JLabel(company.getName(), JLabel.CENTER);
-            nameLabel.setFont(new Font("Arial", Font.BOLD, 14));
-            companyPanel.add(nameLabel);
-            
-            // Share price
-            JLabel priceLabel = new JLabel(String.format("%.2f dh", company.getCurrentSharePrice()), JLabel.CENTER);
-            priceLabel.setFont(new Font("Arial", Font.PLAIN, 14));
-            companyPanel.add(priceLabel);
-            
-            // Buy button
-            JButton buyBtn = new JButton("Buy");
-            buyBtn.setBackground(new Color(76, 175, 80));
-            buyBtn.setForeground(Color.WHITE);
-            buyBtn.setFocusPainted(false);
-            buyBtn.setFont(new Font("Arial", Font.BOLD, 12));
-            
-            // Store reference in company (if needed)
-            company.setBuyBtn(buyBtn);
-            
-            buyBtn.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    handleBuy(company, priceLabel);
-                }
-            });
-            companyPanel.add(buyBtn);
-            
-            // Sell button
-            JButton sellBtn = new JButton("Sell");
-            sellBtn.setBackground(new Color(244, 67, 54));
-            sellBtn.setForeground(Color.WHITE);
-            sellBtn.setFocusPainted(false);
-            sellBtn.setFont(new Font("Arial", Font.BOLD, 12));
-            
-            // Store reference in company (if needed)
-            company.setSellBtn(sellBtn);
-            
-            // Initially disable sell button if no shares owned
-            if (company.getBoughtShares() == 0) {
-                sellBtn.setEnabled(false);
-            }
-            
-            sellBtn.addActionListener(new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    handleSell(company, priceLabel);
-                }
-            });
-            companyPanel.add(sellBtn);
-            
-            contentPanel.add(companyPanel);
+            contentPanel.add(createCompanyRow(company));
         }
         
         // Add content to scroll pane
         JScrollPane scrollPane = new JScrollPane(contentPanel);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-        marketPanel.add(scrollPane, BorderLayout.CENTER);
+        add(scrollPane, BorderLayout.CENTER);
         
-        // Return button panel at the bottom
+        // Bottom panel with controls
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.setBackground(backColor);
+        
+        // Simulation controls
+        JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
+        controlPanel.setBackground(backColor);
+        controlPanel.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 20));
+        
+        JButton startSimBtn = new JButton("▶ Start Market");
+        startSimBtn.setBackground(new Color(76, 175, 80));
+        startSimBtn.setForeground(Color.WHITE);
+        startSimBtn.setFocusPainted(false);
+        
+        JButton stopSimBtn = new JButton("⏸ Pause Market");
+        stopSimBtn.setBackground(new Color(255, 152, 0));
+        stopSimBtn.setForeground(Color.WHITE);
+        stopSimBtn.setFocusPainted(false);
+        stopSimBtn.setEnabled(false);
+        
+        startSimBtn.addActionListener(e -> 
+        {
+            StockMarketSimulator.startSimulation();
+            startSimBtn.setEnabled(false);
+            stopSimBtn.setEnabled(true);
+        });
+        
+        stopSimBtn.addActionListener(e -> 
+        {
+            StockMarketSimulator.stopSimulation();
+            startSimBtn.setEnabled(true);
+            stopSimBtn.setEnabled(false);
+        });
+        
+        controlPanel.add(startSimBtn);
+        controlPanel.add(stopSimBtn);
+        
+        bottomPanel.add(controlPanel, BorderLayout.CENTER);
+        
+        // Return button
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        buttonPanel.setBackground(new Color(0xf5f5f5));
-        buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        buttonPanel.setBackground(backColor);
+        buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
         
         JButton returnButton = new JButton("← Back to Main Menu");
-//        returnButton.setFont(new Font("Arial", Font.PLAIN, 12));
-        returnButton.addActionListener(e -> {
+        returnButton.setFont(new Font("Arial", Font.PLAIN, 12));
+        returnButton.addActionListener(e -> 
+        {
+            stopAutoRefresh();
             cardLayout.show(cardPanel, "Main manu");
         });
         
         buttonPanel.add(returnButton);
-        marketPanel.add(buttonPanel, BorderLayout.SOUTH);
+        bottomPanel.add(buttonPanel, BorderLayout.SOUTH);
         
-        return marketPanel;
+        add(bottomPanel, BorderLayout.SOUTH);
+        
+        // Start auto-refresh for price labels
+        startAutoRefresh();
     }
     
-    // Handle buy action
-    private static void handleBuy(Company company, JLabel priceLabel) {
+    private JPanel createCompanyRow(Company company) 
+    {
+        JPanel companyPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        companyPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 60));
+        companyPanel.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createEmptyBorder(5, 0, 5, 0),
+            BorderFactory.createLineBorder(Color.GRAY, 1)
+        ));
+        companyPanel.setBackground(Color.WHITE);
+        
+        gbc.fill = GridBagConstraints.BOTH;
+        gbc.insets = new Insets(5, 10, 5, 10);
+        gbc.weightx = 0.3;
+        
+        // Company name
+        gbc.gridx = 0;
+        JLabel nameLabel = new JLabel(company.getName());
+        nameLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        companyPanel.add(nameLabel, gbc);
+        
+        // Price info panel
+        gbc.gridx = 1;
+        gbc.weightx = 0.3;
+        JPanel pricePanel = new JPanel(new GridLayout(2, 1, 0, 2));
+        pricePanel.setBackground(Color.WHITE);
+        
+        JLabel priceLabel = new JLabel(String.format("%.2f dh", company.getCurrentSharePrice()));
+        priceLabel.setFont(new Font("Arial", Font.BOLD, 16));
+        pricePanel.add(priceLabel);
+        priceLabelMap.put(company, priceLabel);
+        
+        JLabel changeLabel = new JLabel("0.00%");
+        changeLabel.setFont(new Font("Arial", Font.PLAIN, 11));
+        changeLabel.setForeground(Color.GRAY);
+        pricePanel.add(changeLabel);
+        changeLabelMap.put(company, changeLabel);
+        
+        companyPanel.add(pricePanel, gbc);
+        
+        // Buy button
+        gbc.gridx = 2;
+        gbc.weightx = 0.2;
+        JButton buyBtn = new JButton("Buy");
+        buyBtn.setBackground(new Color(76, 175, 80));
+        buyBtn.setForeground(Color.WHITE);
+        buyBtn.setFocusPainted(false);
+        buyBtn.setFont(new Font("Arial", Font.BOLD, 12));
+        company.setBuyBtn(buyBtn);
+        
+        buyBtn.addActionListener(e -> handleBuy(company));
+        companyPanel.add(buyBtn, gbc);
+        
+        // Sell button
+        gbc.gridx = 3;
+        gbc.weightx = 0.2;
+        JButton sellBtn = new JButton("Sell");
+        sellBtn.setBackground(new Color(244, 67, 54));
+        sellBtn.setForeground(Color.WHITE);
+        sellBtn.setFocusPainted(false);
+        sellBtn.setFont(new Font("Arial", Font.BOLD, 12));
+        company.setSellBtn(sellBtn);
+        
+        sellBtn.setEnabled(company.getBoughtShares() > 0);
+        
+        sellBtn.addActionListener(e -> handleSell(company));
+        companyPanel.add(sellBtn, gbc);
+        
+        return companyPanel;
+    }
+    
+    private void startAutoRefresh() 
+    {
+        refreshTimer = new Timer(2000, e -> updatePriceLabels());
+        refreshTimer.start();
+    }
+    
+    private void stopAutoRefresh() 
+    {
+        if (refreshTimer != null) 
+        {
+            refreshTimer.stop();
+        }
+    }
+    
+    private void updatePriceLabels() {
+        for (Map.Entry<Company, JLabel> entry : priceLabelMap.entrySet()) 
+        {
+            Company company = entry.getKey();
+            JLabel priceLabel = entry.getValue();
+            JLabel changeLabel = changeLabelMap.get(company);
+            
+            // Update price
+            priceLabel.setText(String.format("%.2f dh", company.getCurrentSharePrice()));
+            
+            // Update change percentage with color
+            double changePercent = company.getUpDownPrice();
+            String changeText = String.format("%+.2f%%", changePercent);
+            changeLabel.setText(changeText);
+            
+            if (changePercent > 0) 
+            {
+                changeLabel.setForeground(new Color(0, 150, 0)); // Green
+            } else if (changePercent < 0) 
+            {
+                changeLabel.setForeground(new Color(200, 0, 0)); // Red
+            } else 
+            {
+                changeLabel.setForeground(Color.GRAY);
+            }
+            
+            // Update sell button state
+            if (company.getSellBtn() != null) 
+            {
+                company.getSellBtn().setEnabled(company.getBoughtShares() > 0);
+            }
+        }
+    }
+    
+    private void handleBuy(Company company) {
         double availableCash = Company.getAvailableCash();
         
-        // Show dialog to ask how many shares to buy
         String input = JOptionPane.showInputDialog(
-            null,
+            this,
             "How many shares do you want to buy?\n" + 
             "Current price: " + String.format("%.2f dh", company.getCurrentSharePrice()) + "\n" +
             "Available shares: " + company.getNumberOfShares() + "\n" +
@@ -154,51 +246,51 @@ public class MarketCardPanel extends javax.swing.JPanel {
             JOptionPane.QUESTION_MESSAGE
         );
         
-        if (input != null && !input.trim().isEmpty()) {
-            try {
+        if (input != null && !input.trim().isEmpty()) 
+        {
+            try 
+            {
                 int sharesToBuy = Integer.parseInt(input.trim());
                 double totalCost = sharesToBuy * company.getCurrentSharePrice();
                 
-                if (sharesToBuy <= 0) {
-                    JOptionPane.showMessageDialog(null, 
+                if (sharesToBuy <= 0) 
+                {
+                    JOptionPane.showMessageDialog(this, 
                         "Please enter a positive number!", 
                         "Invalid Input", 
                         JOptionPane.ERROR_MESSAGE);
-                } else if (sharesToBuy > company.getNumberOfShares()) {
-                    JOptionPane.showMessageDialog(null, 
+                } else if (sharesToBuy > company.getNumberOfShares()) 
+                {
+                    JOptionPane.showMessageDialog(this, 
                         "Not enough shares available!\nAvailable: " + company.getNumberOfShares() + " shares", 
                         "Error", 
                         JOptionPane.ERROR_MESSAGE);
-                } else if (totalCost > availableCash) {
-                    JOptionPane.showMessageDialog(null, 
+                } else if (totalCost > availableCash) 
+                {
+                    JOptionPane.showMessageDialog(this, 
                         "Insufficient funds!\n" + 
                         "You need: " + String.format("%.2f dh", totalCost) + "\n" +
                         "You have: " + String.format("%.2f dh", availableCash), 
                         "Error", 
                         JOptionPane.ERROR_MESSAGE);
-                } else {
-                    // Execute the purchase
+                } else 
+                {
                     boolean success = company.buyShares(sharesToBuy);
                     
-                    if (success) {
-                        JOptionPane.showMessageDialog(null, 
+                    if (success) 
+                    {
+                        JOptionPane.showMessageDialog(this, 
                             "Successfully bought " + sharesToBuy + " shares for " + 
                             String.format("%.2f dh", totalCost) + "\n" +
                             "Remaining cash: " + String.format("%.2f dh", Company.getAvailableCash()), 
                             "Success", 
                             JOptionPane.INFORMATION_MESSAGE);
-                        
-                        // Update the price label if needed
-                        priceLabel.setText(String.format("%.2f dh", company.getCurrentSharePrice()));
-                    } else {
-                        JOptionPane.showMessageDialog(null, 
-                            "Purchase failed! Please try again.", 
-                            "Error", 
-                            JOptionPane.ERROR_MESSAGE);
+                        updatePriceLabels();
                     }
                 }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(null, 
+            } catch (NumberFormatException ex) 
+            {
+                JOptionPane.showMessageDialog(this, 
                     "Please enter a valid number!", 
                     "Invalid Input", 
                     JOptionPane.ERROR_MESSAGE);
@@ -206,48 +298,85 @@ public class MarketCardPanel extends javax.swing.JPanel {
         }
     }
     
-    // Handle sell action
-    private static void handleSell(Company company, JLabel priceLabel) {
-        if (company.getBoughtShares() == 0) {
-            JOptionPane.showMessageDialog(null, "You don't own any shares of this company!", "Error", JOptionPane.ERROR_MESSAGE);
+    private void handleSell(Company company) 
+    {
+        if (company.getBoughtShares() == 0) 
+        {
+            JOptionPane.showMessageDialog(this, 
+                "You don't own any shares of this company!", 
+                "Error", 
+                JOptionPane.ERROR_MESSAGE);
             return;
         }
         
-        // Show dialog to ask how many shares to sell
+        double profitLoss = company.getProfitLoss();
+        double profitLossPercentage = company.getProfitLossPercentage();
+        String plStatus = profitLoss >= 0 ? "Profit" : "Loss";
+        
         String input = JOptionPane.showInputDialog(
-            null,
-            "How many shares do you want to sell?\nCurrent price: " + 
-            String.format("%.2f dh", company.getCurrentSharePrice()) +
-            "\nYou own: " + company.getBoughtShares() + " shares",
-            "Sell Shares",
+            this,
+            "How many shares do you want to sell?\n" + 
+            "Current price: " + String.format("%.2f dh", company.getCurrentSharePrice()) + "\n" +
+            "You own: " + company.getBoughtShares() + " shares\n" +
+            "Purchase price: " + String.format("%.2f dh", company.getRebaseSharePrice()) + "\n" +
+            plStatus + ": " + String.format("%.2f dh (%.2f%%)", Math.abs(profitLoss), profitLossPercentage),
+            "Sell Shares - " + company.getName(),
             JOptionPane.QUESTION_MESSAGE
         );
         
-        if (input != null && !input.trim().isEmpty()) {
+        if (input != null && !input.trim().isEmpty()) 
+        {
             try {
                 int sharesToSell = Integer.parseInt(input.trim());
                 
-                if (sharesToSell <= 0) {
-                    JOptionPane.showMessageDialog(null, "Please enter a positive number!", "Invalid Input", JOptionPane.ERROR_MESSAGE);
-                } else if (sharesToSell > company.getBoughtShares()) {
-                    JOptionPane.showMessageDialog(null, "You don't own that many shares!\nYou own: " + 
-                        company.getBoughtShares() + " shares", "Error", JOptionPane.ERROR_MESSAGE);
-                } else {
-                    // Execute the sale
+                if (sharesToSell <= 0) 
+                {
+                    JOptionPane.showMessageDialog(this, 
+                        "Please enter a positive number!", 
+                        "Invalid Input", 
+                        JOptionPane.ERROR_MESSAGE);
+                } else if (sharesToSell > company.getBoughtShares()) 
+                {
+                    JOptionPane.showMessageDialog(this, 
+                        "You don't own that many shares!\nYou own: " + 
+                        company.getBoughtShares() + " shares", 
+                        "Error", 
+                        JOptionPane.ERROR_MESSAGE);
+                } else 
+                {
                     double totalRevenue = sharesToSell * company.getCurrentSharePrice();
-                    company.sellShares(sharesToSell);
-                    JOptionPane.showMessageDialog(null, 
-                        "Successfully sold " + sharesToSell + " shares for " + 
-                        String.format("%.2f dh", totalRevenue), 
-                        "Success", JOptionPane.INFORMATION_MESSAGE);
+                    double costBasis = sharesToSell * company.getRebaseSharePrice();
+                    double saleProfit = totalRevenue - costBasis;
                     
-                    // Update the price label if needed
-                    priceLabel.setText(String.format("%.2f dh", company.getCurrentSharePrice()));
+                    boolean success = company.sellShares(sharesToSell);
+                    
+                    if (success) {
+                        String profitMessage = saleProfit >= 0 ? 
+                            "Profit: " + String.format("%.2f dh", saleProfit) :
+                            "Loss: " + String.format("%.2f dh", Math.abs(saleProfit));
+                        
+                        JOptionPane.showMessageDialog(this, 
+                            "Successfully sold " + sharesToSell + " shares for " + 
+                            String.format("%.2f dh", totalRevenue) + "\n" +
+                            profitMessage + "\n" +
+                            "Available cash: " + String.format("%.2f dh", Company.getAvailableCash()), 
+                            "Success", 
+                            JOptionPane.INFORMATION_MESSAGE);
+                        updatePriceLabels();
+                    }
                 }
-            } catch (NumberFormatException ex) {
-                JOptionPane.showMessageDialog(null, "Please enter a valid number!", "Invalid Input", JOptionPane.ERROR_MESSAGE);
+            } catch (NumberFormatException ex) 
+            {
+                JOptionPane.showMessageDialog(this, 
+                    "Please enter a valid number!", 
+                    "Invalid Input", 
+                    JOptionPane.ERROR_MESSAGE);
             }
         }
+    }
+    
+    public static JPanel getMarketCardPanel(CardLayout cardLayout, JPanel cardPanel) {
+        return new MarketCardPanel(cardLayout, cardPanel);
     }
 
     /**
