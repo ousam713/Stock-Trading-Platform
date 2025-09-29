@@ -7,10 +7,12 @@ package com.mycompany.stocktradingplatform;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -23,16 +25,18 @@ public class WalletCardPanel extends javax.swing.JPanel {
     
     public static JPanel getWalletCardPanel(CardLayout cardLayout, JPanel cardPanel) {
         JPanel walletPanel = new JPanel();
+        walletPanel.setLayout(new BoxLayout(walletPanel, BoxLayout.Y_AXIS));
         walletPanel.setBackground(Color.YELLOW);
         
         // Add your wallet components here
         JLabel titleLabel = new JLabel("My Wallet", JLabel.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        walletPanel.add(titleLabel, BorderLayout.NORTH);
+        walletPanel.add(titleLabel);
         
         // Example wallet content
         JPanel contentPanel = new JPanel(new GridLayout(3, 2, 10, 10));
         contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contentPanel.setSize(new Dimension(600,400));
         contentPanel.setBackground(Color.YELLOW);
         
         contentPanel.add(new JLabel("Balance:"));
@@ -42,7 +46,7 @@ public class WalletCardPanel extends javax.swing.JPanel {
         contentPanel.add(new JLabel("Invested:"));
         contentPanel.add(new JLabel("$750.00"));
         
-        walletPanel.add(contentPanel, BorderLayout.CENTER);
+        walletPanel.add(contentPanel);
         
         // Return button panel
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));

@@ -36,6 +36,7 @@ public class MainJFrame extends javax.swing.JFrame
      */
     public MainJFrame() 
     {
+        
         initComponents();
         this.setTitle("Main JFrame");
         this.setBackground(new Color(0xfcfcfc));
