@@ -10,7 +10,7 @@ import java.util.ArrayList;
 public class StockTradingPlatform 
 {
 
-    private static ArrayList<Company> companies = new ArrayList<>();
+    public static ArrayList<Company> companies = new ArrayList<>();
     
     public static void addCompany(Company company) 
     {

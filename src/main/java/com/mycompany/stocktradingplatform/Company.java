@@ -10,11 +10,82 @@ package com.mycompany.stocktradingplatform;
  */
 public class Company 
 {
+    private static double budget = 20000;
+    private static double totalInvestement = 0;
+    private static double availableCash = 0;
+    
+    
     private String name;
-    private double currentSharePrice;
+    private double currentSharePrice ;
     private double rebaseSharePrice; // price when the coustmor buy shares
-    private int numberOfShares;
+    private int numberOfShares = 1000000;
+    private int boughtShares = 0;
     private double upDownPrice;
+    private double invested = 0;
+    private boolean isInvested = false;
+    
+    public int getBoughtShares()
+    {
+        return boughtShares;
+    }
+    
+    public static double getAvailableCash()
+    {
+        double s = 0;
+        for(Company c: StockTradingPlatform.companies)
+        {
+            s += c.getInvested();
+        }
+        Company.availableCash = Company.budget-s;
+        return Company.budget-s;
+    }
+    
+//    public static void setAvailableCash()
+//    {
+//        
+//    }
+    
+    public static double getTotalInvestement() 
+    {
+        double s = 0;
+        for(Company c: StockTradingPlatform.companies)
+        {
+            s += c.getInvested();
+        }
+        Company.totalInvestement = s;
+        return s;
+    }
+
+//    public static void setTotalInvestement(double i) 
+//    {
+//        Company.totalInvestement = i;
+//    }
+    
+    public static double getBudget() 
+    {
+        return Company.budget;
+    }
+
+    public static void setBudget(double b) 
+    {
+        Company.budget = b;
+    }
+    
+    public double getInvested() 
+    {
+        return this.invested;
+    }
+
+    public void setInvested(double i) 
+    {
+        this.invested = i;
+        this.isInvested = true;
+    }
+    
+    public boolean getIsInvested() 
+    {
+        return this.isInvested;
+    }
     
     public String getName() 
     {
@@ -31,9 +102,9 @@ public class Company
         return currentSharePrice;
     }
 
-    public void setCurrentSharePrice(double currentSharePrice) 
+    public void setCurrentSharePrice(double currentChange) 
     {
-        this.currentSharePrice = currentSharePrice;
+        this.currentSharePrice = currentChange*this.currentSharePrice + this.currentSharePrice;
     }
 
     public double getRebaseSharePrice() 
@@ -68,12 +139,10 @@ public class Company
     }    
     
     
-    public Company(String name, double currentSharePrice, double rebaseSharePrice, int numberOfShares, double upDownPrice) 
+    public Company(String name, double currentSharePrice, int numberOfShares)
     {
         this.name = name;
         this.currentSharePrice = currentSharePrice;
-        this.rebaseSharePrice = rebaseSharePrice;
         this.numberOfShares = numberOfShares;
-        this.upDownPrice = upDownPrice;
     }
 }

@@ -32,7 +32,7 @@ public class HalperFunctions
     
     public static void create3Companies()
     {
-        StockTradingPlatform.addCompany(new Company("Apple", 150.0, 1000, 5.0));
-        StockTradingPlatform.addCompany(new Company("Google", 2800.0, 500, 25.0));
+        StockTradingPlatform.addCompany(new Company("Samsung", 150.0, 1000));
+        StockTradingPlatform.addCompany(new Company("Tesla", 2800.0, 500));
     }
 }

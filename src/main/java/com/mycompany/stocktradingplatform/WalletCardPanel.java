@@ -11,6 +11,7 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.util.Random;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -29,7 +30,7 @@ public class WalletCardPanel extends javax.swing.JPanel {
         walletPanel.setBackground(Color.YELLOW);
         
         // Add your wallet components here
-        JLabel titleLabel = new JLabel("My Wallet", JLabel.CENTER);
+        JLabel titleLabel = new JLabel("My Wallet");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         walletPanel.add(titleLabel);
         
@@ -37,14 +38,43 @@ public class WalletCardPanel extends javax.swing.JPanel {
         JPanel contentPanel = new JPanel(new GridLayout(3, 2, 10, 10));
         contentPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contentPanel.setSize(new Dimension(600,400));
-        contentPanel.setBackground(Color.YELLOW);
+//        contentPanel.setBackground(Color.YELLOW);
+        
         
         contentPanel.add(new JLabel("Balance:"));
-        contentPanel.add(new JLabel("$1,250.00"));
+        contentPanel.add(new JLabel(Company.getBudget() + " dh"));
         contentPanel.add(new JLabel("Available Cash:"));
-        contentPanel.add(new JLabel("$500.00"));
+        contentPanel.add(new JLabel(Company.getAvailableCash() + " dh"));
         contentPanel.add(new JLabel("Invested:"));
-        contentPanel.add(new JLabel("$750.00"));
+        contentPanel.add(new JLabel(Company.getTotalInvestement()+ " dh"));
+        
+//        << << invested in
+        contentPanel.add(new JLabel("Invested in:"));
+        contentPanel.add(new JLabel(Company.getTotalInvestement()+ "Mount"));
+        contentPanel.add(new JLabel());// samsung
+        contentPanel.add(new JLabel(""));
+        contentPanel.add(new JLabel("Invested in:"));//tesla
+        contentPanel.add(new JLabel(""));
+//        >> >> invested in        
+        
+
+//        TODO : 
+        /* 
+        Random random = new Random();
+        
+        for(int i=0;i<10000;i++)
+        {
+            double r1 = random.nextDouble() * 4 - 2;
+            double r2 = random.nextDouble() * 4 - 2;
+            
+            StockTradingPlatform.companies.get(0).setCurrentSharePrice(r1) ;
+            StockTradingPlatform.companies.get(1).setCurrentSharePrice(r2);
+                    
+            
+            
+            contentPanel.repaint();
+        }
+        */
         
         walletPanel.add(contentPanel);
         
