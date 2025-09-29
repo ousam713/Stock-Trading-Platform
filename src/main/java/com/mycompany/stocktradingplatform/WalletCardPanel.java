@@ -118,11 +118,10 @@ public class WalletCardPanel extends javax.swing.JPanel {
         
         // Return button panel at the bottom
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        buttonPanel.setBackground(backColor);
+//        buttonPanel.setBackground(backColor);
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
         JButton returnButton = new JButton("← Back to Main Menu");
-        returnButton.setFont(new Font("Arial", Font.PLAIN, 12));
         returnButton.addActionListener(e -> {
             cardLayout.show(cardPanel, "Main manu");
         });
