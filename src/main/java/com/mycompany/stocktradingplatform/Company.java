@@ -11,7 +11,6 @@ import javax.swing.JButton;
  * @author ousam713
  */
 
-
 public class Company 
 {
     private static double budget = 20000;
