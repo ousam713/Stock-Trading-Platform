@@ -128,7 +128,7 @@ public class MarketCardPanel extends javax.swing.JPanel {
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
         JButton returnButton = new JButton("← Back to Main Menu");
-        returnButton.setFont(new Font("Arial", Font.PLAIN, 12));
+//        returnButton.setFont(new Font("Arial", Font.PLAIN, 12));
         returnButton.addActionListener(e -> {
             cardLayout.show(cardPanel, "Main manu");
         });
