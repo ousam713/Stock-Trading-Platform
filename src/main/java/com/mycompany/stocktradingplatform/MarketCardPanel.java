@@ -27,19 +27,19 @@ public class MarketCardPanel extends javax.swing.JPanel
         priceLabelMap = new HashMap<>();
         changeLabelMap = new HashMap<>();
         
-        // Title at the top
+        
         JLabel titleLabel = new JLabel("Stock Market", JLabel.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
         add(titleLabel, BorderLayout.NORTH);
         
-        // Main content panel with scroll
+        
         JPanel contentPanel = new JPanel();
         contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
         contentPanel.setBackground(backColor);
         contentPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
-        // Create a row for each company
+        
         int n = StockTradingPlatform.companies.size();
         for(int i = 0; i < n; i++) 
         {
@@ -47,13 +47,13 @@ public class MarketCardPanel extends javax.swing.JPanel
             contentPanel.add(createCompanyRow(company));
         }
         
-        // Add content to scroll pane
+        
         JScrollPane scrollPane = new JScrollPane(contentPanel);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         add(scrollPane, BorderLayout.CENTER);
         
-        // Bottom panel with controls
+        
         JPanel bottomPanel = new JPanel(new BorderLayout());
         bottomPanel.setBackground(backColor);
         
@@ -98,7 +98,6 @@ public class MarketCardPanel extends javax.swing.JPanel
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(5, 20, 10, 20));
         
         JButton returnButton = new JButton("← Back to Main Menu");
-        returnButton.setFont(new Font("Arial", Font.PLAIN, 12));
         returnButton.addActionListener(e -> 
         {
             stopAutoRefresh();
@@ -206,26 +205,26 @@ public class MarketCardPanel extends javax.swing.JPanel
             JLabel priceLabel = entry.getValue();
             JLabel changeLabel = changeLabelMap.get(company);
             
-            // Update price
+            
             priceLabel.setText(String.format("%.2f dh", company.getCurrentSharePrice()));
             
-            // Update change percentage with color
+            
             double changePercent = company.getUpDownPrice();
             String changeText = String.format("%+.2f%%", changePercent);
             changeLabel.setText(changeText);
             
             if (changePercent > 0) 
             {
-                changeLabel.setForeground(new Color(0, 150, 0)); // Green
+                changeLabel.setForeground(new Color(0, 150, 0));
             } else if (changePercent < 0) 
             {
-                changeLabel.setForeground(new Color(200, 0, 0)); // Red
+                changeLabel.setForeground(new Color(200, 0, 0));
             } else 
             {
                 changeLabel.setForeground(Color.GRAY);
             }
             
-            // Update sell button state
+            
             if (company.getSellBtn() != null) 
             {
                 company.getSellBtn().setEnabled(company.getBoughtShares() > 0);
@@ -366,6 +365,7 @@ public class MarketCardPanel extends javax.swing.JPanel
                     }
                 }
             } catch (NumberFormatException ex) 
+            
             {
                 JOptionPane.showMessageDialog(this, 
                     "Please enter a valid number!", 

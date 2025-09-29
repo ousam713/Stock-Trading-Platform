@@ -45,7 +45,6 @@ public class WalletCardPanel extends javax.swing.JPanel
         Color backColor = new Color(0xfcfcfc);
         setBackground(backColor);
         
-        // Title at the top
         JLabel titleLabel = new JLabel("My Wallet", JLabel.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
@@ -53,12 +52,10 @@ public class WalletCardPanel extends javax.swing.JPanel
         titleLabel.setBackground(backColor);
         add(titleLabel, BorderLayout.NORTH);
         
-        // Main content panel
         JPanel contentPanel = new JPanel(new BorderLayout());
         contentPanel.setBackground(backColor);
         contentPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
-        // Summary panel (Balance, Available Cash, Total Investment)
         JPanel summaryPanel = new JPanel(new GridLayout(3, 2, 10, 10));
         summaryPanel.setBackground(backColor);
         summaryPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
@@ -67,6 +64,11 @@ public class WalletCardPanel extends javax.swing.JPanel
         balanceLabel = new JLabel(String.format("%.2f dh", Company.getBudget()));
         balanceLabel.setFont(new Font("Arial", Font.BOLD, 14));
         summaryPanel.add(balanceLabel);
+        
+//        summaryPanel.add(new JLabel("add :"));
+//        JTextField addBalance = new JTextField();
+//        addBalance.setFont(new Font("Arial", Font.BOLD, 14));
+//        summaryPanel.add(balanceLabel);
         
         summaryPanel.add(new JLabel("Available Cash:"));
         cashLabel = new JLabel(String.format("%.2f dh", Company.getAvailableCash()));
@@ -80,14 +82,11 @@ public class WalletCardPanel extends javax.swing.JPanel
         
         contentPanel.add(summaryPanel, BorderLayout.NORTH);
         
-        // JTable for investments
         JPanel tablePanel = new JPanel(new BorderLayout());
         tablePanel.setBackground(backColor);
         
-        // Create column names
         String[] columnNames = {"Company", "Shares", "Invested", "Current Value", "Profit/Loss"};
         
-        // Create table model
         tableModel = new DefaultTableModel(columnNames, 0) 
         {
             @Override
@@ -97,10 +96,8 @@ public class WalletCardPanel extends javax.swing.JPanel
             }
         };
         
-        // Populate table with data
         refreshTableData();
         
-        // Create the table
         JTable investmentTable = new JTable(tableModel);
         investmentTable.setFillsViewportHeight(true);
         investmentTable.setRowHeight(25);
@@ -108,13 +105,11 @@ public class WalletCardPanel extends javax.swing.JPanel
         investmentTable.setSelectionBackground(new Color(255, 235, 59));
         investmentTable.setBackground(Color.WHITE);
         
-        // Customize header
         investmentTable.getTableHeader().setFont(new Font("Arial", Font.BOLD, 13));
         investmentTable.getTableHeader().setBackground(new Color(255, 193, 7));
         investmentTable.getTableHeader().setForeground(Color.BLACK);
         investmentTable.getTableHeader().setReorderingAllowed(false);
         
-        // Center align numeric columns
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
         for (int i = 1; i < 5; i++) 
@@ -122,7 +117,6 @@ public class WalletCardPanel extends javax.swing.JPanel
             investmentTable.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
         }
         
-        // Color code profit/loss column
         DefaultTableCellRenderer profitLossRenderer = new DefaultTableCellRenderer() 
         {
             @Override
@@ -134,11 +128,11 @@ public class WalletCardPanel extends javax.swing.JPanel
                 String text = value.toString();
                 if (text.contains("+")) 
                 {
-                    c.setForeground(new Color(0, 150, 0)); // Green for profit
+                    c.setForeground(new Color(0, 150, 0));
                     setFont(getFont().deriveFont(Font.BOLD));
                 } else if (text.contains("-") && !text.equals("0.00 dh")) 
                 {
-                    c.setForeground(new Color(200, 0, 0)); // Red for loss
+                    c.setForeground(new Color(200, 0, 0));
                     setFont(getFont().deriveFont(Font.BOLD));
                 } else 
                 {
@@ -151,7 +145,6 @@ public class WalletCardPanel extends javax.swing.JPanel
         };
         investmentTable.getColumnModel().getColumn(4).setCellRenderer(profitLossRenderer);
         
-        // Add table to scroll pane
         JScrollPane scrollPane = new JScrollPane(investmentTable);
         scrollPane.setPreferredSize(new Dimension(650, 200));
         scrollPane.setBorder(BorderFactory.createTitledBorder(
@@ -164,7 +157,6 @@ public class WalletCardPanel extends javax.swing.JPanel
         
         add(contentPanel, BorderLayout.CENTER);
         
-        // Button panel at the bottom
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         buttonPanel.setBackground(backColor);
         buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
@@ -179,7 +171,7 @@ public class WalletCardPanel extends javax.swing.JPanel
         
         add(buttonPanel, BorderLayout.SOUTH);
         
-        // Start auto-refresh timer (updates every 2 seconds)
+        // auto-refresh every 2 s
         startAutoRefresh();
     }
     
@@ -208,12 +200,10 @@ public class WalletCardPanel extends javax.swing.JPanel
      */
     private void refreshData() 
     {
-        // Update summary labels
         balanceLabel.setText(String.format("%.2f dh", Company.getBudget()));
         cashLabel.setText(String.format("%.2f dh", Company.getAvailableCash()));
         investedLabel.setText(String.format("%.2f dh", Company.getTotalInvestement()));
         
-        // Refresh table
         refreshTableData();
     }
     
@@ -222,7 +212,7 @@ public class WalletCardPanel extends javax.swing.JPanel
      */
     private void refreshTableData() 
     {
-        tableModel.setRowCount(0); // Clear existing data
+        tableModel.setRowCount(0);
         
         int n = StockTradingPlatform.companies.size();
         for(int i = 0; i < n; i++) 

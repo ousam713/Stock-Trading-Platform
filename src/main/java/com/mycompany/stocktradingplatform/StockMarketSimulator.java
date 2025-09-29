@@ -28,12 +28,12 @@ public class StockMarketSimulator
     {
         if (isRunning) 
         {
-            return; // Already running
+            return;
         }
         
         isRunning = true;
         
-        // Create a timer that fires every 2000 milliseconds (2 seconds)
+        
         simulationTimer = new Timer(2000, e -> 
         {
             updateMarketPrices();
@@ -55,9 +55,7 @@ public class StockMarketSimulator
         }
     }
     
-    /**
-     * Check if simulation is running
-     */
+    
     public static boolean isSimulationRunning() 
     {
         return isRunning;
@@ -74,25 +72,18 @@ public class StockMarketSimulator
         for (int i = 0; i < n; i++) {
             Company company = StockTradingPlatform.companies.get(i);
             
-            // Generate random price change between -2% and +2%
-            double priceChangePercent = (random.nextDouble() * 4.0) - 2.0; // -2.0 to +2.0
+            double priceChangePercent = (random.nextDouble() * 4.0) - 2.0;
             
-            // Store the price change in the company
             company.setUpDownPrice(priceChangePercent);
             
-            // Update the current share price using your existing setter
-            // Note: Your setter multiplies by current price and adds it
-            // So we need to pass the percentage as decimal (2% = 0.02)
+            
             company.setCurrentSharePrice(priceChangePercent / 100.0);
             
-            // Update button states if company has buttons
+            
             updateButtonStates(company);
         }
         
-        // Notify listeners that data has changed
-        notifyDataChanged();
         
-        // Debug output
         System.out.println("Market updated at: " + new java.util.Date());
     }
     
@@ -107,22 +98,7 @@ public class StockMarketSimulator
     }
     
     /**
-     * Notify all panels that data has changed
-     * This is where you can trigger UI updates
-     */
-    private static void notifyDataChanged() 
-    {
-        // Trigger events or use observer pattern here
-        // For now, we'll just repaint any registered panels
-        SwingUtilities.invokeLater(() -> 
-        {
-            // You can add listeners here to update specific panels
-            // Example: walletPanel.refreshData();
-        });
-    }
-    
-    /**
-     * Set simulation speed (in milliseconds)
+     * Set simulation speed (in ms)
      */
     public static void setSimulationSpeed(int milliseconds) 
     {

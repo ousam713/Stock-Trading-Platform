@@ -26,7 +26,7 @@ public class MainJFrame extends javax.swing.JFrame
     private JPanel mainPanel;
     private JPanel logoPanel;
     private CardLayout cardLayout;
-    private JPanel containerCardPanel; // just a panel that contains the real cardPanel
+    private JPanel containerCardPanel;
     private JPanel cardPanel;
     
     
@@ -104,7 +104,6 @@ public class MainJFrame extends javax.swing.JFrame
                 logoPanel.add(logoLabel);
             } else 
             {
-                // Fallback if image can't be loaded
                 JLabel logoLabel = new JLabel("LOGO", JLabel.CENTER);
                 logoLabel.setPreferredSize(new Dimension(300, 150));
                 logoLabel.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
@@ -112,7 +111,6 @@ public class MainJFrame extends javax.swing.JFrame
             }
         } catch (Exception e) 
         {
-            // Handle case where image loading fails
             JLabel logoLabel = new JLabel("Logo Error", JLabel.CENTER);
             logoLabel.setPreferredSize(new Dimension(300, 150));
             logoPanel.add(logoLabel);
@@ -137,7 +135,7 @@ public class MainJFrame extends javax.swing.JFrame
     JButton walletBtn = new JButton("My wallet");
     walletBtn.setSize(new Dimension(100,40));
     walletBtn.addActionListener(e->{
-        // Remove old wallet panel if it exists
+        // Remove old wallet panel
         Component[] components = cardPanel.getComponents();
         for (Component comp : components) {
             if (comp.getName() != null && comp.getName().equals("Wallet card")) {
@@ -146,12 +144,11 @@ public class MainJFrame extends javax.swing.JFrame
             }
         }
         
-        // Create fresh wallet panel with updated data
+        // Create fresh wallet panel
         JPanel walletCardPanel = WalletCardPanel.getWalletCardPanel(cardLayout, cardPanel);
-        walletCardPanel.setName("Wallet card"); // Set name for identification
+        walletCardPanel.setName("Wallet card");
         cardPanel.add(walletCardPanel, "Wallet card");
         
-        // Show the wallet panel
         cardLayout.show(cardPanel, "Wallet card");
     });
     

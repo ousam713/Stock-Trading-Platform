@@ -163,42 +163,36 @@ public class Company
         this.sellBtn = btn;
     }
     
-    // BUSINESS LOGIC METHODS
     
-    /**
-     * Buy shares of this company
-     * @param shares Number of shares to buy
-     * @return true if purchase successful, false otherwise
-     */
     public boolean buyShares(int shares) {
         double cost = shares * currentSharePrice;
         double availableCash = Company.getAvailableCash();
         
         if (cost > availableCash) {
-            return false; // Insufficient funds
+            return false; 
         }
         
         if (shares > numberOfShares) {
-            return false; // Not enough shares available
+            return false; 
         }
         
-        // If this is the first purchase, set rebase price
+        
         if (boughtShares == 0) {
             rebaseSharePrice = currentSharePrice;
         } else {
-            // Calculate weighted average for rebase price
+            
             double totalCost = invested + cost;
             int totalShares = boughtShares + shares;
             rebaseSharePrice = totalCost / totalShares;
         }
         
-        // Update values
+        
         boughtShares += shares;
         numberOfShares -= shares;
         invested += cost;
         isInvested = true;
         
-        // Enable sell button if it exists
+        
         if (sellBtn != null) {
             sellBtn.setEnabled(true);
         }
@@ -206,31 +200,27 @@ public class Company
         return true;
     }
     
-    /**
-     * Sell shares of this company
-     * @param shares Number of shares to sell
-     * @return true if sale successful, false otherwise
-     */
+    
     public boolean sellShares(int shares) {
         if (shares > boughtShares) {
-            return false; // Don't own enough shares
+            return false;
         }
         
         double revenue = shares * currentSharePrice;
         double costBasis = shares * rebaseSharePrice;
         
-        // Update values
+        
         boughtShares -= shares;
         numberOfShares += shares;
         invested -= costBasis;
         
-        // If all shares sold, reset investment status
+        
         if (boughtShares == 0) {
             isInvested = false;
             invested = 0;
             rebaseSharePrice = currentSharePrice;
             
-            // Disable sell button if it exists
+            
             if (sellBtn != null) {
                 sellBtn.setEnabled(false);
             }
@@ -239,10 +229,7 @@ public class Company
         return true;
     }
     
-    /**
-     * Calculate current profit or loss on this investment
-     * @return Profit (positive) or Loss (negative) in currency
-     */
+    
     public double getProfitLoss() {
         if (boughtShares > 0) {
             double currentValue = boughtShares * currentSharePrice;
@@ -251,10 +238,7 @@ public class Company
         return 0;
     }
     
-    /**
-     * Calculate profit/loss as a percentage
-     * @return Percentage profit (positive) or loss (negative)
-     */
+    
     public double getProfitLossPercentage() {
         if (invested > 0) {
             return (getProfitLoss() / invested) * 100;
@@ -262,10 +246,7 @@ public class Company
         return 0;
     }
     
-    /**
-     * Get current market value of owned shares
-     * @return Current value of all owned shares
-     */
+    
     public double getCurrentValue() {
         return boughtShares * currentSharePrice;
     }
