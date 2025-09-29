@@ -206,9 +206,11 @@ public class Company
             return false;
         }
         
-        double revenue = shares * currentSharePrice;
-        double costBasis = shares * rebaseSharePrice;
         
+        double costBasis = shares * rebaseSharePrice;
+        double revenue = shares * currentSharePrice - costBasis;
+        
+        Company.setBudget(Company.getBudget() + revenue);
         
         boughtShares -= shares;
         numberOfShares += shares;

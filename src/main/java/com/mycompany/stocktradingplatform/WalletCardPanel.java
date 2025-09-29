@@ -56,7 +56,7 @@ public class WalletCardPanel extends javax.swing.JPanel
         contentPanel.setBackground(backColor);
         contentPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         
-        JPanel summaryPanel = new JPanel(new GridLayout(3, 2, 10, 10));
+        JPanel summaryPanel = new JPanel(new GridLayout(4, 2, 10, 10));
         summaryPanel.setBackground(backColor);
         summaryPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
         
@@ -65,10 +65,37 @@ public class WalletCardPanel extends javax.swing.JPanel
         balanceLabel.setFont(new Font("Arial", Font.BOLD, 14));
         summaryPanel.add(balanceLabel);
         
-//        summaryPanel.add(new JLabel("add :"));
-//        JTextField addBalance = new JTextField();
-//        addBalance.setFont(new Font("Arial", Font.BOLD, 14));
-//        summaryPanel.add(balanceLabel);
+        summaryPanel.add(new JLabel("Add to Balance:"));
+        JPanel addBalancePanel = new JPanel(new BorderLayout(5, 0));
+        addBalancePanel.setBackground(backColor);
+        JTextField addBalance = new JTextField();
+        addBalance.setFont(new Font("Arial", Font.PLAIN, 14));
+        JButton addBtn = new JButton("+");
+        addBtn.setPreferredSize(new Dimension(45, 25));
+        addBtn.addActionListener(e -> {
+            try {
+                double amount = Double.parseDouble(addBalance.getText().trim());
+                if (amount > 0) {
+                    Company.setBudget(Company.getBudget() + amount);
+                    refreshData();
+                    addBalance.setText("");
+                    JOptionPane.showMessageDialog(this, 
+                        String.format("Successfully added %.2f dh to balance!", amount),
+                        "Success", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    JOptionPane.showMessageDialog(this, 
+                        "Please enter a positive amount!", 
+                        "Invalid Amount", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, 
+                    "Please enter a valid number!", 
+                    "Invalid Input", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        addBalancePanel.add(addBalance, BorderLayout.CENTER);
+        addBalancePanel.add(addBtn, BorderLayout.EAST);
+        summaryPanel.add(addBalancePanel);
         
         summaryPanel.add(new JLabel("Available Cash:"));
         cashLabel = new JLabel(String.format("%.2f dh", Company.getAvailableCash()));

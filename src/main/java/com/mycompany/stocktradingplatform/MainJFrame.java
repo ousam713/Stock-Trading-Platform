@@ -127,7 +127,7 @@ public class MainJFrame extends javax.swing.JFrame
     
     cardLayout = new CardLayout();
     cardPanel = new JPanel(cardLayout);
-    cardPanel.setPreferredSize(new Dimension(600,300));
+    cardPanel.setPreferredSize(new Dimension(600,400));
     
 //  << << main menu
     JPanel mainManu = new JPanel();
