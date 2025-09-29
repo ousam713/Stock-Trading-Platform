@@ -24,6 +24,7 @@ import javax.swing.table.DefaultTableModel;
  *
  * @author ousam713
  */
+
 public class WalletCardPanel extends javax.swing.JPanel {
     
     public static JPanel getWalletCardPanel(CardLayout cardLayout, JPanel cardPanel) {
