@@ -13,9 +13,9 @@ import javax.swing.JButton;
 
 public class Company 
 {
-    private static double budget = 20000;
+    private static double budget = 0;
     private static double totalInvestement = 0;
-    private static double availableCash = 20000;
+    private static double availableCash = 0;
     
     private String name;
     private double currentSharePrice;
